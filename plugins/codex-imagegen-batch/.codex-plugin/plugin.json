@@ -1,0 +1,28 @@
+{
+  "name": "codex-imagegen-batch",
+  "version": "0.1.0",
+  "description": "Generate image batches from one short Codex request, with local paths and Markdown previews.",
+  "author": {
+    "name": "jomeswang",
+    "email": "1551403343@qq.com",
+    "url": "https://github.com/jomeswang"
+  },
+  "homepage": "https://github.com/jomeswang/codex-imagegen-batch",
+  "repository": "https://github.com/jomeswang/codex-imagegen-batch",
+  "license": "MIT",
+  "keywords": ["codex", "image-generation", "batch", "imagegen"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Codex Imagegen Batch",
+    "shortDescription": "Batch-generate images from one short request.",
+    "longDescription": "Turns a natural-language batch request into isolated Codex image-generation jobs and returns validated PNG paths with Markdown previews.",
+    "developerName": "jomeswang",
+    "category": "Creative",
+    "capabilities": ["Image generation", "Batch processing", "Reference images"],
+    "websiteURL": "https://github.com/jomeswang/codex-imagegen-batch",
+    "defaultPrompt": [
+      "Generate 8 images of a little girl dancing and show Markdown previews.",
+      "Create 4 variants from these reference images and return absolute paths."
+    ]
+  }
+}

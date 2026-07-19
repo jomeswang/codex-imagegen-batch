@@ -1,0 +1,6 @@
+interface:
+  display_name: "Codex Imagegen Batch"
+  short_description: "Generate image batches from one short request"
+  default_prompt: "Use $codex-imagegen-batch to generate 8 images of a little girl dancing and show Markdown previews."
+policy:
+  allow_implicit_invocation: true

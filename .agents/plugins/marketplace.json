@@ -1,0 +1,20 @@
+{
+  "name": "jomeswang-image-tools",
+  "interface": {
+    "displayName": "Jomeswang Image Tools"
+  },
+  "plugins": [
+    {
+      "name": "codex-imagegen-batch",
+      "source": {
+        "source": "local",
+        "path": "./plugins/codex-imagegen-batch"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Creative"
+    }
+  ]
+}
