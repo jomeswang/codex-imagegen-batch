@@ -1,53 +1,76 @@
 # Codex Imagegen Batch
 
-用一句自然语言，让 Codex 批量生图并返回每张 PNG 的绝对路径和 Markdown 预览。插件内部通过本机已登录的 `codex exec` 调用内置 `image_gen`；用户不需要编写长执行 Prompt。
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-## 安装
+Generate many images from one short natural-language request. The plugin lightly optimizes the creative prompt, runs isolated `codex exec` image-generation jobs through the signed-in local Codex CLI, validates each PNG, and returns absolute paths with Markdown previews.
 
-环境要求：Node.js 20+、已安装并登录 Codex CLI，且 `image_generation` 与 `fast_mode` 可用。
+The user does not need to write execution instructions or a long image prompt.
+
+## Install
+
+Requirements: Node.js 20+, an installed and signed-in Codex CLI, and the `image_generation` and `fast_mode` features.
 
 ```bash
 codex plugin marketplace add jomeswang/codex-imagegen-batch
 codex plugin add codex-imagegen-batch@jomeswang-image-tools
 ```
 
-安装后请新建一个 Codex 任务，使 skill 被重新发现。
+Start a new Codex task after installation so the skill is discovered.
 
-## 一句话使用
-
-```text
-使用 $codex-imagegen-batch 帮我生成 8 张小女孩跳舞的图片，并输出绝对路径和 Markdown 预览。
-```
-
-也可以不显式写 skill 名：
+## One-line usage
 
 ```text
-帮我批量生成 8 张小女孩跳舞的图片，并输出绝对路径和 Markdown 预览。
+Use $codex-imagegen-batch to generate 8 images of a little girl dancing, then return absolute paths and Markdown previews.
 ```
 
-## 文生图与参考图
-
-文生图：
+Implicit invocation also works:
 
 ```text
-使用 $codex-imagegen-batch 生成 6 张 16:9 的极简网站背景图。
+Batch-generate 8 images of a little girl dancing and return absolute paths with Markdown previews.
 ```
 
-单参考图：
+## Prompt optimization
+
+The skill adapts the useful prompt-shaping rules from AI Media Canvas without copying its canvas workflow or its `generate_image` execution path.
+
+- A specific prompt is normalized, not expanded.
+- A vague prompt receives only material details: subject/action, style, framing, scene or mood, and constraints.
+- Ordinary prompts target one compact sentence or at most roughly 80 English words / 160 CJK characters.
+- Repeated variants keep one core prompt stable unless the user requests deliberate diversity.
+- Reference-image edits label each image role and use `change only X; preserve Y` invariants.
+
+Example:
 
 ```text
-使用 $codex-imagegen-batch，基于 /absolute/reference.png 生成 4 个变体，保留人物身份与构图。
+User: Generate 8 images of a little girl dancing.
+Optimized core prompt: A cheerful little girl dancing, full-body, warm children's-book illustration, soft light, no text.
 ```
 
-多参考图：
+Detailed guidance is loaded from the skill's `references/prompting.md` only for complex edits, multiple reference roles, compositing, identity consistency, transparency, exact in-image text, specialized asset types, or explicit advanced optimization. Ordinary vague requests use the compact rules already present in the main skill and stay lightweight.
+
+## Text-to-image and reference images
+
+Text-to-image:
 
 ```text
-使用 $codex-imagegen-batch，以第一张图为场景、第二张图为人物，生成 4 张合成图：/abs/scene.png /abs/person.png。
+Use $codex-imagegen-batch to generate 6 minimal 16:9 website backgrounds.
 ```
 
-脚本输入中的 `referenceImages` 兼容本地路径、HTTP(S) URL 和 `data:image/...;base64,...`。`image_gen` 的 `referenced_image_paths` 本身接收文件路径；脚本会先把 URL 或 base64 data URL 转成临时本地文件，再传给工具。每个任务最多 16 张参考图。
+One reference image:
 
-## 直接运行脚本
+```text
+Use $codex-imagegen-batch to create 4 variants from /absolute/reference.png while preserving identity and composition.
+```
+
+Multiple reference images:
+
+```text
+Use $codex-imagegen-batch to create 4 composites. Use /abs/scene.png as the base scene and /abs/person.png as the person.
+```
+
+The script's `referenceImages` field accepts local paths, HTTP(S) URLs, and `data:image/...;base64,...` data URLs. The built-in `image_gen` tool expects local `referenced_image_paths`, so the runner materializes URLs and data URLs as temporary local files first. A task may contain up to 16 references.
+
+## Run the script directly
 
 ```bash
 node plugins/codex-imagegen-batch/scripts/codex-imagegen-batch.mjs \
@@ -56,23 +79,23 @@ node plugins/codex-imagegen-batch/scripts/codex-imagegen-batch.mjs \
   --concurrency 2
 ```
 
-JSONL 一行对应一张最终图片：
+Each JSONL row represents one final image:
 
 ```json
-{"id":"dancing-girl-01","prompt":"A happy little girl dancing, children's-book illustration, no text","aspectRatio":"1:1","quality":"standard"}
+{"id":"dancing-girl-01","prompt":"A cheerful little girl dancing, full-body, warm children's-book illustration, soft light, no text","aspectRatio":"1:1","quality":"standard"}
 ```
 
-脚本默认使用 `gpt-5.5 + low`，禁用用户配置、rules 和 plugins，不读取 imagegen skill。它不设置最大并发数；`--concurrency` 接受任意正整数，实际并发不会超过任务数。已有图片默认不会覆盖，使用 `--resume` 续跑，只有明确需要替换时才使用 `--overwrite`。
+The runner defaults to `gpt-5.5 + low`, disables user config, rules, and plugins, and does not load the built-in imagegen skill. It has no hard concurrency maximum; `--concurrency` accepts any positive integer, while effective concurrency never exceeds the task count.
 
-查看所有参数：
+Existing PNGs are never overwritten by default. Use `--resume` to continue a partial batch and `--overwrite` only when replacement is intentional.
 
 ```bash
 node plugins/codex-imagegen-batch/scripts/codex-imagegen-batch.mjs --help
 ```
 
-## 输出
+## Output
 
-最终目录包含 PNG 和 `batch-report.json`。skill 会按以下格式返回：
+The output directory contains PNG files and `batch-report.json`. The skill returns each file like this:
 
 ```markdown
 1. `/absolute/path/dancing-girl-01.png`
@@ -80,8 +103,10 @@ node plugins/codex-imagegen-batch/scripts/codex-imagegen-batch.mjs --help
 ![dancing-girl-01](/absolute/path/dancing-girl-01.png)
 ```
 
+An 8-image real-world test using `gpt-5.5 + low`, `standard`, `1:1`, and concurrency 8 completed in 106.1 seconds; all eight outputs were valid 1254×1254 PNGs.
+
 ## License
 
-[MIT](LICENSE)
+Original repository content is licensed under [MIT](LICENSE). Prompting guidance adapted from the AI Media Canvas imagegen skill is licensed under [Apache-2.0](LICENSES/Apache-2.0.txt); see [NOTICE](NOTICE).
 
 > This repository was created with the assistance of OpenAI Codex.

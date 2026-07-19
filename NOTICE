@@ -1,0 +1,13 @@
+Codex Imagegen Batch
+
+Prompting guidance in
+plugins/codex-imagegen-batch/skills/codex-imagegen-batch/references/prompting.md
+is adapted from the AI Media Canvas imagegen skill:
+
+https://github.com/tutti-os/ai-media-canvas/tree/9c76fb44e424f2bb428ad064b556441c7b2868a7/skills/imagegen
+
+The adapted material is licensed under the Apache License, Version 2.0.
+It has been modified for the codex-imagegen-batch execution model and concise
+batch prompting workflow. See LICENSES/Apache-2.0.txt.
+
+All other original repository content remains licensed under the MIT License.

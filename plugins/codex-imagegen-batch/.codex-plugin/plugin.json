@@ -1,7 +1,7 @@
 {
   "name": "codex-imagegen-batch",
-  "version": "0.1.0",
-  "description": "Generate image batches from one short Codex request, with local paths and Markdown previews.",
+  "version": "0.2.0",
+  "description": "Optimize prompts and generate image batches from one short Codex request, with local paths and Markdown previews.",
   "author": {
     "name": "jomeswang",
     "email": "1551403343@qq.com",
@@ -15,14 +15,15 @@
   "interface": {
     "displayName": "Codex Imagegen Batch",
     "shortDescription": "Batch-generate images from one short request.",
-    "longDescription": "Turns a natural-language batch request into isolated Codex image-generation jobs and returns validated PNG paths with Markdown previews.",
+    "longDescription": "Optimizes a short natural-language request, turns it into isolated Codex image-generation jobs, and returns validated PNG paths with Markdown previews.",
     "developerName": "jomeswang",
     "category": "Creative",
-    "capabilities": ["Image generation", "Batch processing", "Reference images"],
+    "capabilities": ["Prompt optimization", "Image generation", "Batch processing", "Reference images"],
     "websiteURL": "https://github.com/jomeswang/codex-imagegen-batch",
     "defaultPrompt": [
       "Generate 8 images of a little girl dancing and show Markdown previews.",
-      "Create 4 variants from these reference images and return absolute paths."
+      "Create 4 variants from these reference images and return absolute paths.",
+      "批量生成 8 张小女孩跳舞的图片，并返回绝对路径和 Markdown 预览。"
     ]
   }
 }
